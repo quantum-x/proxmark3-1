@@ -33,7 +33,7 @@ else
   python3 .validation/check_defines.py .validation/build/compile_commands.json PM3ICOPYX
   binary="$PWD/.validation/build/proxmark3"
   if [ "$VARIANT" = library-gcc ]; then
-    test -s .validation/build/libpm3rrg_rdv4.a
+    test -s .validation/build/libpm3rrg_rdv4_static.a
     test -s .validation/build/libpm3rrg_rdv4.so
     gcc -Wall -Werror .validation/library_client.c -Iclient/include -Iclient/src -Iinclude -L.validation/build -Wl,-rpath,"$PWD/.validation/build" -lpm3rrg_rdv4 -o .validation/build/library-client
     binary="$PWD/.validation/build/library-client"

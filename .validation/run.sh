@@ -23,12 +23,12 @@ if [[ "$VARIANT" = baseline || "$VARIANT" = make-* ]]; then
   if [ "$VARIANT" = make-clang ]; then
     compiler=(CC=clang CXX=clang++ LD=clang++)
   fi
-  make -j"$(nproc)" client PLATFORM=PM3ICOPYX SKIPQT=1 SKIPPYTHON=1 SKIPBT=1 SKIPGD=1 "${compiler[@]}" 2>&1 | tee .validation/evidence/build.log
+  make -j"$(nproc)" client PLATFORM=PM3ICOPYX SKIPQT=1 SKIPPYTHON=1 SKIPBT=1 "${compiler[@]}" 2>&1 | tee .validation/evidence/build.log
   binary="$PWD/client/proxmark3"
 else
   source=client
   if [ "$VARIANT" = library-gcc ]; then source=client/experimental_lib; fi
-  cmake -S "$source" -B .validation/build -DPLATFORM=PM3ICOPYX -DSKIPQT=1 -DSKIPPYTHON=1 -DSKIPBT=1 -DSKIPGD=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+  cmake -S "$source" -B .validation/build -DPLATFORM=PM3ICOPYX -DSKIPQT=1 -DSKIPPYTHON=1 -DSKIPBT=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
   if [ "$VARIANT" = library-gcc ]; then
     # Both targets generate version_pm3.c; avoid their existing parallel race.
     cmake --build .validation/build --target pm3rrg_rdv4 -j"$(nproc)" 2>&1 | tee .validation/evidence/build.log
@@ -45,7 +45,7 @@ else
     binary="$PWD/.validation/build/library-client"
   fi
   for platform in PM3RDV4 PM5; do
-    cmake -S "$source" -B ".validation/control-$platform" -DPLATFORM="$platform" -DSKIPQT=1 -DSKIPPYTHON=1 -DSKIPBT=1 -DSKIPGD=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    cmake -S "$source" -B ".validation/control-$platform" -DPLATFORM="$platform" -DSKIPQT=1 -DSKIPPYTHON=1 -DSKIPBT=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     python3 .validation/check_defines.py ".validation/control-$platform/compile_commands.json" "$platform"
   done
 fi

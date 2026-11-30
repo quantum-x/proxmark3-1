@@ -29,7 +29,13 @@ else
   source=client
   if [ "$VARIANT" = library-gcc ]; then source=client/experimental_lib; fi
   cmake -S "$source" -B .validation/build -DPLATFORM=PM3ICOPYX -DSKIPQT=1 -DSKIPPYTHON=1 -DSKIPBT=1 -DSKIPGD=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-  cmake --build .validation/build -j"$(nproc)" 2>&1 | tee .validation/evidence/build.log
+  if [ "$VARIANT" = library-gcc ]; then
+    # Both targets generate version_pm3.c; avoid their existing parallel race.
+    cmake --build .validation/build --target pm3rrg_rdv4 -j"$(nproc)" 2>&1 | tee .validation/evidence/build.log
+    cmake --build .validation/build --target pm3rrg_rdv4_static -j"$(nproc)" 2>&1 | tee -a .validation/evidence/build.log
+  else
+    cmake --build .validation/build -j"$(nproc)" 2>&1 | tee .validation/evidence/build.log
+  fi
   python3 .validation/check_defines.py .validation/build/compile_commands.json PM3ICOPYX
   binary="$PWD/.validation/build/proxmark3"
   if [ "$VARIANT" = library-gcc ]; then

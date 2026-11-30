@@ -16,12 +16,14 @@
 #include <string.h>
 #include "pm3.h"
 #include "cmdhw.h"
+#include "proxmark3.h"
 
 int main(int argc, char **argv) {
     const char *port = NULL;
     const char *command = NULL;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--version") == 0) {
+            pm3_init();
             pm3_version(true, true);
             return 0;
         }

@@ -1,0 +1,41 @@
+name: iCopy-X FPGA regression validation
+
+on:
+  push:
+    branches: [validation/icopyx-client-fpga]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, make-gcc, make-clang, cmake-gcc, library-gcc]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install build and offline-test dependencies
+        run: |
+          if test -f /etc/apt/apt-mirrors.txt; then
+            sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
+          fi
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang cmake pkg-config libreadline-dev libbz2-dev liblz4-dev zlib1g-dev libssl-dev
+          pip install -r tools/requirements.txt
+      - name: Build and validate
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: bash .validation/run.sh
+      - name: Upload build logs and protocol evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: icopyx-${{ matrix.variant }}
+          path: .validation/evidence/
